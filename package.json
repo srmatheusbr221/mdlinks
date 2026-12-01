@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "mdlinks",
   "version": "0.1.1",
   "description": "Find broken relative links and #anchors in Markdown files. Optionally checks http links too.",

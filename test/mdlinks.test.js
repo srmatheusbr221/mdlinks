@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseMarkdown, slugify } from '../src/markdown.js';
 import { checkFiles, checkExternal, externalLinks, findMarkdownFiles } from '../src/check.js';
 import { run, parseArgs } from '../src/cli.js';
@@ -17,6 +19,13 @@ function project(files) {
   return dir;
 }
 const cleanup = (dir) => rmSync(dir, { recursive: true, force: true });
+
+test('the executable starts and reports its version', () => {
+  const bin = fileURLToPath(new URL('../bin/mdlinks.js', import.meta.url));
+  const result = spawnSync(process.execPath, [bin, '--version'], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^\d+\.\d+\.\d+\s*$/);
+});
 
 test('slugify follows the GitHub rules', () => {
   assert.equal(slugify('Hello, World!'), 'hello-world');
