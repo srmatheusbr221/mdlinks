@@ -62,7 +62,12 @@ GitHub Actions:
 | `https://...` | only with `--http` (HEAD, then GET if the server dislikes HEAD) |
 | `mailto:`, `tel:`, `data:` | skipped |
 
-Heading slugs follow GitHub's rules (lowercase, punctuation dropped, spaces to hyphens, repeated headings get `-1`, `-2`). Links inside code blocks and inline code are ignored, since those are usually examples.
+ATX headings (`# Title`) and Setext headings (text underlined with `=` or `-`)
+produce GitHub-style slugs: lowercase, punctuation dropped, spaces to hyphens,
+and `-1`, `-2` for repeated headings. An underline must directly follow the
+heading text; a thematic break after a blank line does not create an anchor.
+Links inside code blocks and inline code are ignored, since those are usually
+examples.
 
 ## Limits
 

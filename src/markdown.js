@@ -46,6 +46,17 @@ function blankInlineCode(text) {
   return text.replace(/(`+)(.+?)\1/g, (m) => ' '.repeat(m.length));
 }
 
+function isHeadingParagraphLine(text) {
+  const content = /^ {0,3}(\S.*)$/.exec(text)?.[1];
+  if (!content) return false;
+  // A Setext underline follows a paragraph, not a block marker, a
+  // reference definition, or a thematic break.
+  if (/^(?:>|<|#{1,6}(?:[ \t]|$)|(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)|\[[^\]]+\]:)/.test(content)) {
+    return false;
+  }
+  return !/^(?:-{3,}|_{3,}|\*{3,})$/.test(content.replace(/[ \t]/g, ''));
+}
+
 /**
  * @param {string} markdown
  * @returns {{ links: { url: string, line: number, kind: 'link'|'image'|'reference'|'autolink' }[], anchors: Set<string> }}
@@ -62,10 +73,26 @@ export function parseMarkdown(markdown) {
     anchors.add(n === 0 ? slug : `${slug}-${n}`);
   };
 
+  let paragraph = [];
+  let previousLine = 0;
   for (const { text, line } of proseLines(markdown)) {
+    // proseLines omits fences entirely. A gap isn't an adjacent underline.
+    if (line !== previousLine + 1) paragraph = [];
+    previousLine = line;
+
     // headings: # Title, ## Title ##
     const h = /^ {0,3}#{1,6}\s+(.*?)(?:\s+#+)?\s*$/.exec(text);
-    if (h) addAnchor(slugify(h[1]));
+    if (h) {
+      addAnchor(slugify(h[1]));
+      paragraph = [];
+    } else if (/^ {0,3}(?:=+|-+)[ \t]*$/.test(text)) {
+      if (paragraph.length) addAnchor(slugify(paragraph.join(' ')));
+      paragraph = [];
+    } else if (isHeadingParagraphLine(text)) {
+      paragraph.push(text.trim());
+    } else {
+      paragraph = [];
+    }
 
     const clean = blankInlineCode(text);
 

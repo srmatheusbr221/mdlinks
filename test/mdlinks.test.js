@@ -85,6 +85,63 @@ test('parseMarkdown: anchors from headings, duplicates and html ids', () => {
   assert.deepEqual([...anchors].sort(), ['closing-hashes', 'custom', 'legacy', 'title', 'usage', 'usage-1']);
 });
 
+test('parseMarkdown: setext headings use the same slugs and duplicate suffixes as ATX', () => {
+  const { anchors } = parseMarkdown([
+    'Title',
+    '=',
+    '# Title',
+    '',
+    'Title',
+    '----',
+    'A **two-line**',
+    'heading',
+    '   ---  ',
+  ].join('\r\n'));
+  assert.deepEqual([...anchors], ['title', 'title-1', 'title-2', 'a-two-line-heading']);
+});
+
+test('parseMarkdown: setext underlines do not turn breaks, blocks, or code into anchors', () => {
+  const { anchors } = parseMarkdown([
+    'A paragraph before a break',
+    '',
+    '---',
+    '# Only anchor',
+    '---',
+    '',
+    'Text before a fenced block',
+    '```md',
+    'Not a heading',
+    '=====',
+    '```',
+    '=====',
+    '',
+    '> Quote',
+    '---',
+    '',
+    '- List item',
+    '---',
+    '',
+    '    Indented code',
+    '    -----',
+    '',
+    '[ref]: guide.md',
+    '---',
+  ].join('\n'));
+  assert.deepEqual([...anchors], ['only-anchor']);
+});
+
+test('checkFiles: resolves local and cross-file setext anchors', () => {
+  const dir = project({
+    'README.md': 'Intro\n=====\n\n[home](#intro)\n[guide](docs/guide.md#setup)\n',
+    'docs/guide.md': 'Setup\n-----\n',
+  });
+  try {
+    assert.deepEqual(checkFiles(findMarkdownFiles(['.'], dir), { cwd: dir }), []);
+  } finally {
+    cleanup(dir);
+  }
+});
+
 test('checkFiles: finds missing files and missing anchors, with line numbers', () => {
   const dir = project({
     'README.md': [

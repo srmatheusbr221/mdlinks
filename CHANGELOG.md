@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix: resolve anchors from Setext headings underlined with `=` or `-`.
+
 ## 0.1.1
 
 - Fix: footnote definitions (`[^1]: text`) were reported as broken links
